@@ -33,7 +33,8 @@ qt_add_executable(CPUViewer
 
     src/visualization/ChartWidget.h
     src/visualization/ChartWidget.cpp
-    src/database/MeasurementRespository.h src/database/MeasurementRespository.cpp
+    src/database/MeasurementRespository.h
+    src/database/MeasurementRespository.cpp
 )
 
 target_link_libraries(CPUViewer
