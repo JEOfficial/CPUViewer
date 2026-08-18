@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.19)
 project(CPUViewer LANGUAGES CXX)
 
-find_package(Qt6 6.5 REQUIRED COMPONENTS Core Widgets)
+find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui Widgets Sql Charts)
 
 qt_standard_project_setup()
 
@@ -14,24 +14,35 @@ qt_add_executable(CPUViewer
     src/application/MainWindow.ui
 
     src/acquisition/IDataSource.h
-    src/acquisition/AcquisitionManager.h src/acquisition/AcquisitionManager.cpp
+    src/acquisition/AcquisitionManager.h
+    src/acquisition/AcquisitionManager.cpp
 
     src/datasources/CpuDataSource.h
     src/datasources/CpuDataSource.cpp
-    src/datasources/MemoryDataSource.h src/datasources/MemoryDataSource.cpp
+    src/datasources/MemoryDataSource.h
+    src/datasources/MemoryDataSource.cpp
+    src/datasources/DiskDataSource.h
+    src/datasources/DiskDataSource.cpp
 
-    src/database/Database.h src/database/Database.cpp
+    src/database/Database.h
+    src/database/Database.cpp
 
-    src/models/Experiment.h src/models/Experiment.cpp
+    src/models/Experiment.h
+    src/models/Experiment.cpp
     src/models/Measurement.h
 
-    src/visualization/ChartWidget.h src/visualization/ChartWidget.cpp
+    src/visualization/ChartWidget.h
+    src/visualization/ChartWidget.cpp
+    src/database/MeasurementRespository.h src/database/MeasurementRespository.cpp
 )
 
 target_link_libraries(CPUViewer
     PRIVATE
         Qt::Core
+        Qt::Gui
         Qt::Widgets
+        Qt::Sql
+        Qt::Charts
 )
 
 target_include_directories(CPUViewer PRIVATE

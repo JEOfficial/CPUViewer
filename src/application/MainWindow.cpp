@@ -7,8 +7,11 @@
 #include "QGroupBox"
 #include "QCheckBox"
 #include "QFrame"
+#include "QComboBox"
 
 #include "AcquisitionManager.h"
+#include "ChartWidget.h"
+#include "Measurement.h"
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -19,7 +22,19 @@ MainWindow::MainWindow(QWidget *parent)
     // AcquisitionManager
     auto *acquisitionManager = new AcquisitionManager(this);
 
-    connect(acquisitionManager, &AcquisitionManager::measurementReceived, this, &MainWindow::updateCpuValue);
+    connect(acquisitionManager, &AcquisitionManager::measurementReceived, this, &MainWindow::updateMeasurement);
+
+    // Chart Widget
+    auto *chartWidget = new ChartWidget();
+
+    connect(acquisitionManager, &AcquisitionManager::measurementReceived, chartWidget, &ChartWidget::addMeasurement);
+
+    // Database
+    database.initialize("measurement.db");
+    connect(acquisitionManager, &AcquisitionManager::measurementReceived, this, [this](const Measurement &measurement)
+    {
+        measurementRepository.insert(measurement);
+    });
 
     // Main Layout
     auto *centralWidget = new QWidget(this);
@@ -35,16 +50,30 @@ MainWindow::MainWindow(QWidget *parent)
     auto *sourceGroup = new QFrame;
     sourceGroup->setFrameShape(QFrame::Box);
 
-    auto *sourceLabel = new QLabel("CPU Usage Graph");
+    auto *sourceLabel = new QLabel("Select measurement:");
 
     auto *sourceLayout = new QVBoxLayout(sourceGroup);
 
+    auto *sourceSelector = new QComboBox;
+
+    sourceSelector->addItem("CPU Usage", "cpu");
+    sourceSelector->addItem("Memory Usage", "memory");
+    sourceSelector->addItem("Disk Usage", "disk");
+
+    acquisitionManager->setSource(sourceSelector->itemData(0).toString());
+    chartWidget->setSource(sourceSelector->itemData(0).toString());
+
+    connect(sourceSelector, &QComboBox::currentIndexChanged, this, [this, sourceSelector, chartWidget, acquisitionManager](int index)
+    {
+        const QString sourceId = sourceSelector->itemData(index).toString();
+
+        acquisitionManager->setSource(sourceId);
+        chartWidget->setSource(sourceId);
+    });
+
     sourceLayout->addWidget(sourceLabel);
     sourceLayout->addStretch();
-    sourceLayout->addWidget(new QCheckBox("CPU"));
-    sourceLayout->addWidget(new QCheckBox("Memory"));
-    sourceLayout->addWidget(new QCheckBox("Disk"));
-    sourceLayout->addWidget(new QCheckBox("Network"));
+    sourceLayout->addWidget(sourceSelector);
     sourceLayout->addStretch();
 
     // Graph Area
@@ -52,11 +81,12 @@ MainWindow::MainWindow(QWidget *parent)
     graph->setFrameShape(QFrame::Box);
     graph->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
 
-    auto *graphLabel = new QLabel("CPU Usage Graph");
+    auto *graphLabel = new QLabel("Usage Graph");
 
     auto *graphLayout = new QVBoxLayout(graph);
 
     graphLayout->addWidget(graphLabel);
+    graphLayout->addWidget(chartWidget);
     graphLayout->addStretch();
 
     cpuValue = new QLabel("Current CPU: -- %");
@@ -87,9 +117,9 @@ MainWindow::MainWindow(QWidget *parent)
     layout->addLayout(buttonLayout);
 }
 
-void MainWindow::updateCpuValue(double value)
+void MainWindow::updateMeasurement(const Measurement& measurement)
 {
-    cpuValue->setText(QString("Current CPU: %1 %").arg(value, 0, 'f', 1));
+    cpuValue->setText(QString("Current CPU: %1 %").arg(measurement.value, 0, 'f', 1));
 }
 
 MainWindow::~MainWindow()

@@ -1,10 +1,35 @@
 #ifndef CHARTWIDGET_H
 #define CHARTWIDGET_H
 
-class ChartWidget
+#include <QChartView>
+#include <QLineSeries>
+
+QT_BEGIN_NAMESPACE
+class QValueAxis;
+QT_END_NAMESPACE
+
+struct Measurement;
+
+class ChartWidget : public QChartView
 {
+    Q_OBJECT
+
 public:
-    ChartWidget();
+    explicit ChartWidget(QWidget *parent = nullptr);
+
+public slots:
+    void addMeasurement(const Measurement& measurement);
+
+    void setSource(const QString &sourceId);
+
+private:
+    QLineSeries *series;
+    QValueAxis *axisX;
+    QValueAxis *axisY;
+
+    double elapsedSeconds = 0.0;
+
+    QString selectedSourceId;
 };
 
 #endif // CHARTWIDGET_H

@@ -3,7 +3,11 @@
 
 #include <QMainWindow>
 
+#include "Database.h"
+#include "MeasurementRespository.h"
+
 class QLabel;
+struct Measurement;
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
@@ -23,7 +27,10 @@ private:
     Ui::MainWindow *ui;
     QLabel *cpuValue;
 
+    Database database;
+    MeasurementRespository measurementRepository;
+
 private slots:
-    void updateCpuValue(double value);
+    void updateMeasurement(const Measurement& measurement);
 };
 #endif // MAINWINDOW_H

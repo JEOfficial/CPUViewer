@@ -1,7 +1,7 @@
 #include "CpuDataSource.h"
 
+#include <qdebug.h>
 #include <windows.h>
-//CPUDataSource::CPUDataSource() {}
 
 namespace
 {
@@ -77,5 +77,7 @@ double CpuDataSource::readValue()
 
     const auto busyDelta = totalDelta - idleDelta;
 
-    return 100.0 * static_cast<double>(busyDelta) / static_cast<double>(totalDelta);
+    const double result = 100.0 * static_cast<double>(busyDelta) / static_cast<double>(totalDelta);
+
+    return result;
 }

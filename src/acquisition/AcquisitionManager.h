@@ -5,7 +5,9 @@
 #include "QTimer"
 #include "QDateTime"
 
-#include "CpuDataSource.h"
+#include "IDataSource.h"
+
+struct Measurement;
 
 class AcquisitionManager : public QObject
 {
@@ -15,19 +17,23 @@ public:
     explicit AcquisitionManager(QObject *parent = nullptr);
 
 signals:
-    //void measurementReceived(CpuDataSource *CpuDataSource);
-    void measurementReceived(double value);
+    void measurementReceived(const Measurement& measurement);
 
 public slots:
     void start();
     void stop();
+
+    void setSource(const QString &sourceId);
 
 private slots:
     void acquireMeasurement();
 
 private:
     QTimer timer;
-    CpuDataSource cpu;
+
+    std::vector<std::unique_ptr<IDataSource>> dataSources;
+
+    QString selectedSourceId;
 };
 
 #endif // ACQUISITIONMANAGER_H

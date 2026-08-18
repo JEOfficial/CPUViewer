@@ -1,10 +1,16 @@
 #ifndef MEMORYDATASOURCE_H
 #define MEMORYDATASOURCE_H
 
-class MemoryDataSource
+#include "IDataSource.h"
+
+class MemoryDataSource : public IDataSource
 {
 public:
-    MemoryDataSource();
+    QString id() const override;
+    QString name() const override;
+    QString unit() const override;
+
+    double readValue() override;
 };
 
 #endif // MEMORYDATASOURCE_H
